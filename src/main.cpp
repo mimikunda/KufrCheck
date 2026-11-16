@@ -1,6 +1,15 @@
 #include <Arduino.h>
 #include <DHT.h>
-#include <LiquidCrystal.h>
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+#define OLED_RESET -1
+#define OLED_ADDRESS 0x3C
+
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 
 DHT dht(2, DHT11);
 
@@ -10,21 +19,29 @@ struct Reading {
   float humidity;
 };
 
-const int HISTORY_SIZE = 20;
+const int HISTORY_SIZE = 5;
 Reading history[HISTORY_SIZE];
 int nextIndex = 0;
 int sampleCount = 0;
-const int rs = 12, en = 11, d4 = 6, d5 = 5, d6 = 4, d7 = 3;
-LiquidCrystal lcd(rs, en, d4, d5, d6, d7);
 
 void setup() {
   Serial.begin(9600);
   dht.begin();
-  lcd.begin(16, 2);
-  lcd.setCursor(0,0);
-  lcd.print("test");
-}
-
+  if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDRESS)) {
+        Serial.print("zaslon ne deluje");
+        while (true) {}
+   }
+  display.clearDisplay();
+  display.setTextSize(2);  
+  display.setTextColor(SSD1306_WHITE); 
+  display.setCursor(0, 8);  
+  display.println(F("PRIPRAVA"));
+  display.setTextSize(1);  
+  display.setCursor(0, 40); 
+  display.println(F("Pocakajte"));
+  display.drawRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, SSD1306_WHITE);  
+  display.display();
+  }
 void loop() {
   delay(2000);
 
@@ -70,9 +87,10 @@ void loop() {
   } else {
     Serial.print("N/A");
   }
-  Serial.println(")");
-  lcd.setCursor(0,0);
-  lcd.print(temperature);
-  lcd.setCursor(0,1);
-  lcd.print(humidity);
-}
+  /*Serial.println(")");
+  display.clearDisplay();
+  display.setTextSize(2);  
+  display.setCursor(0,4);
+  display.print(F());
+  display.display();
+*/}
