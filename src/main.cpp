@@ -29,36 +29,14 @@ Reading history[HISTORY_SIZE];
 int nextIndex = 0;
 int sampleCount = 0;
 
-void setup() {
-  digitalWrite(STATUS_LED, HIGH);
+const unsigned long READ_INTERVAL_MS = 2000;
+unsigned long lastReadMs = 0;
 
-  Serial.begin(9600); 
-  dht.begin();
-
-  Wire.begin(I2C_SDA, I2C_SCL); //important
-
-
-  if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDRESS)) {
-    Serial.println("zaslon ne deluje");
-    while (true) {}
+void updateSensorAndDisplay(unsigned long now) {
+  if (now - lastReadMs < READ_INTERVAL_MS) {
+    return;  
   }
-
-  display.clearDisplay();
-  display.setTextSize(2);
-  display.setTextColor(SSD1306_WHITE);
-  display.setCursor(0, 8);
-  display.println(F("PRIPRAVA"));
-  display.setTextSize(1);
-  display.setCursor(0, 40);
-  display.println(F("Pocakajte"));
-  display.drawRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, SSD1306_WHITE);
-  display.display();
-  digitalWrite(STATUS_LED, LOW);
-}
-
-void loop() {
-
-  delay(2000);
+  lastReadMs = now;
 
   float humidity = dht.readHumidity();
   float temperature = dht.readTemperature();
@@ -114,4 +92,40 @@ void loop() {
   display.print(humidity, 1);
   display.println(F(" %"));
   display.display();
+}
+
+
+void setupScreen() {
+  if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDRESS)) {
+      Serial.println("zaslon ne deluje");
+      while (true) {}
+    }
+
+    display.clearDisplay();
+    display.setTextSize(2);
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(0, 8);
+    display.println(F("PRIPRAVA"));
+    display.setTextSize(1);
+    display.setCursor(0, 40);
+    display.println(F("Pocakajte"));
+    display.drawRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, SSD1306_WHITE);
+    display.display();
+    digitalWrite(STATUS_LED, LOW);
+}
+
+void setup() {
+  digitalWrite(STATUS_LED, HIGH);
+
+  Serial.begin(9600); 
+  dht.begin();
+
+  Wire.begin(I2C_SDA, I2C_SCL); //important
+  setupScreen();
+}
+  
+
+void loop() {
+  unsigned long now = millis();
+  updateSensorAndDisplay(now);
 }
