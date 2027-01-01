@@ -14,10 +14,12 @@ static Reading history[HISTORY_SIZE];
 static int nextIndex = 0;
 static int sampleCount = 0;
 
-// Shared with display.cpp (declared extern in sensor.h)
-float currentTemp = 0.0f;
-float currentHum = 0.0f;
-bool hasValidReading = false;
+static SensorState state;
+
+const SensorState& getSensorState()
+{
+  return state;
+}
 
 void setupSensor()
 {
@@ -59,9 +61,9 @@ void updateSensor(unsigned long now)
     sampleCount++;
   }
 
-  currentTemp = temperature;
-  currentHum = humidity;
-  hasValidReading = true;
+  state.currentTemp = temperature;
+  state.currentHum = humidity;
+  state.hasValidReading = true;
 
   Serial.print("Temperatura: ");
   Serial.print(temperature, 1);

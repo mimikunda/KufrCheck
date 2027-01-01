@@ -67,16 +67,19 @@ void animatedDot(unsigned long now)
   }
   lastFrameMs = now;
 
+  const SensorState& state = getSensorState();
+
+
   display.clearDisplay();
-  if (hasValidReading)
+  if (state.hasValidReading)
   {
     display.setTextSize(2);
     display.setTextColor(SSD1306_WHITE);
     display.setCursor(0, 4);
-    display.print(currentTemp, 1);
+    display.print(state.currentTemp, 1);
     display.println(F(" C"));
     display.setCursor(0, 32);
-    display.print(currentHum, 1);
+    display.print(state.currentHum, 1);
     display.println(F(" %"));
   }
 
