@@ -21,5 +21,5 @@ void loop()
 {
   unsigned long now = millis();
   updateSensor(now);
-  animatedDot(now);
+  renderScreen(now);
 }

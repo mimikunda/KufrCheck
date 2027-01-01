@@ -1,12 +1,13 @@
 #pragma once
 struct Reading {
-  unsigned long timeMs;
-  float temperature;
-  float humidity;
+  unsigned long timeMs = 0;
+  float temperature = 0.0f;
+  float humidity = 0.0f;
 };
 
 struct SensorState {
-  float currentTemp = 0.0f;
-  float currentHum = 0.0f;
+  Reading current;
+  Reading previous; // later
   bool hasValidReading = false;
+  bool hasPrevious = false;
 };

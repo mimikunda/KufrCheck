@@ -1,4 +1,4 @@
 #pragma once
 
 void setupScreen();
-void animatedDot(unsigned long now);
+void renderScreen(unsigned long now);
