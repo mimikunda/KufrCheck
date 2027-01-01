@@ -10,3 +10,4 @@
 #define DHT_PIN 14
 #define STATUS_LED 33  // Onboard red led (active LOW)
 
+#define HISTORY_SIZE 16

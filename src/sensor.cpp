@@ -44,7 +44,7 @@ void updateSensor(unsigned long now)
 
   state.current = nextReading;
   state.hasValidReading = true;
-  bufferPush(nextReading);
+  pushBuffer(nextReading);
 
   printSerial(state);
 }

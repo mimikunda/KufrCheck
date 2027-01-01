@@ -11,3 +11,10 @@ struct SensorState {
   bool hasValidReading = false;
   bool hasPrevious = false;
 };
+
+struct BufferExtremes {
+  float minTemp;
+  float maxTemp;
+  float minHum;
+  float maxHum;
+};
