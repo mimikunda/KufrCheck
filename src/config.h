@@ -11,3 +11,4 @@
 #define STATUS_LED 33  // Onboard red led (active LOW)
 
 #define HISTORY_SIZE 16
+#define READ_INTERVAL_MS 2000UL

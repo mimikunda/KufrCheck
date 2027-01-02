@@ -71,7 +71,8 @@ static int mapToY(float val, float minVal, float maxVal) {
   return (GRAPH_Y + GRAPH_H - 1) - (int)(norm * (GRAPH_H - 1));
 }
 
-void drawTempGraph(BufferExtremes extremes) {
+void drawTempGraph(BufferExtremes extremes, const SensorState& state, unsigned long now)
+ {
   float minVal = extremes.minTemp;
   float maxVal = extremes.maxTemp;
   if (maxVal - minVal < 1.0f) {
@@ -79,15 +80,35 @@ void drawTempGraph(BufferExtremes extremes) {
     maxVal += 0.5f;
   }
 
+  float t = (float)(now - state.current.timeMs) / READ_INTERVAL_MS;
+  if (t < 0.0f) t = 0.0f;
+  if (t > 1.0f) t = 1.0f;
+
+
   int count = getBufferCount();
-  for (int i = 1; i < count; i++) {
-    int x0 = (i - 1) * X_STEP;
+  if (count < 2) return;
+
+  int rightEdge = GRAPH_X + GRAPH_W - 1;
+  int offsetX = (int)(t * X_STEP);
+
+
+  for (int i = 1; i < count - 1; i++) {
+    int x0 = rightEdge - (int)((count - 1 - (i - 1)) * X_STEP) - offsetX;
+    int x1 = rightEdge - (int)((count - 1 - i) * X_STEP) - offsetX;
+
     int y0 = mapToY(getBuffer(i - 1).temperature, minVal, maxVal);
-    int x1 = i * X_STEP;
     int y1 = mapToY(getBuffer(i).temperature, minVal, maxVal);
 
     display.drawLine(x0, y0, x1, y1, SSD1306_WHITE);
   }
+
+
+  int prevX = rightEdge - (int)(X_STEP) - offsetX;
+  int prevY = mapToY(getBuffer(count - 2).temperature, minVal, maxVal);
+  int targetY = mapToY(getBuffer(count - 1).temperature, minVal, maxVal);
+  int animY = prevY + (int)((targetY - prevY) * t);
+
+  display.drawLine(prevX, prevY, rightEdge, animY, SSD1306_WHITE);
 }
 
 
@@ -106,7 +127,8 @@ void renderScreen(unsigned long now)
 
   display.clearDisplay();
   drawValidReading(state);
-  drawTempGraph(bufferExtremes);
+  drawTempGraph(bufferExtremes, state, now);
+
 
   display.display();
 }

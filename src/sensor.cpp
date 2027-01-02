@@ -8,7 +8,6 @@
 
 static DHT dht(DHT_PIN, DHT11);
 
-static const unsigned long READ_INTERVAL_MS = 2000;
 static unsigned long lastReadMs = 0;
 
 static SensorState state;
